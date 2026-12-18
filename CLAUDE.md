@@ -42,6 +42,6 @@
 - ✅ 網頁、後端、LIFF、試算表都已上線
 - ✅ Circle 已綁定；舊紀錄 3 筆已匯入雲端
 - ✅ 手機版表單出框已修正（日期欄位最小寬度、520px 以下改單欄）
-- ⬜ LINE Developers channel 發布（Publish）或把 Sparrow 加為 Tester
-- ⬜ 邀請 Sparrow 加入（網頁上的「邀請 Sparrow」按鈕）
-- ⬜ 使用者撤銷這次對話用過的 GitHub token
+- ✅ 已在 LINE 上實際使用中（2026-12-18 確認）
+- ✅ Sparrow 已綁定，可以記帳
+- ✅ LINE Developers channel 已發布（Published），任何 LINE 使用者都能打開觀看連結
