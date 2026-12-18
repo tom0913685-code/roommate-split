@@ -206,6 +206,7 @@
       <div class="full preview" id="preview">輸入金額後會顯示試算結果</div>
       <div class="full hidden" id="notifyBox">
         <label class="chk"><input type="checkbox" id="notify" checked>💬 記帳後傳訊息到聊天室通知</label>
+        <p class="hint hidden" id="notifyWhy"></p>
       </div>
       <div class="full"><button class="btn" type="submit" id="submitBtn" style="width:100%">＋ 加入這筆費用</button></div>
     </form>
@@ -247,6 +248,7 @@
         <div class="row" style="margin-top:8px"><button class="btn ghost" id="importBtn" type="button">匯入</button></div>
         <p class="hint" id="importStatus"></p>
       </div>
+      <p class="hint" style="margin-top:18px;text-align:right">網頁版本：2026-12-18b</p>
     </details>
   </section>
 </main>
@@ -434,13 +436,19 @@ async function addRecord(e) {
 
 // ---------- 記帳後傳訊息到聊天室 ----------
 // 只有在 LINE 裡、而且是從聊天室打開網頁時，才能用 liff.sendMessages 以自己的名義發訊息
-function canNotify() {
+// 回傳不能通知的原因；可以通知時回傳空字串
+function notifyBlocker() {
   try {
-    if (!liffReady || !liff.isInClient() || !liff.isLoggedIn()) return false;
-    const ctx = liff.getContext();
-    return !!ctx && ['utou', 'group', 'room'].includes(ctx.type);
-  } catch (e) { return false; }
+    if (!liffReady) return 'LINE 元件沒有啟動（請用 LINE 打開）';
+    if (!liff.isInClient()) return '不是在 LINE 的視窗裡打開，請在聊天室點 liff.line.me 開頭的連結';
+    if (!liff.isLoggedIn()) return '尚未登入 LINE';
+    const ctx = liff.getContext() || {};
+    if (!['utou', 'group', 'room'].includes(ctx.type)) return `目前是從「${ctx.type || '未知'}」打開，請改從聊天室裡點連結`;
+    if (Array.isArray(ctx.scope) && !ctx.scope.includes('chat_message.write')) return 'LIFF 還沒開 chat_message.write 權限（LINE 後台 → LIFF → Scopes）';
+    return '';
+  } catch (e) { return '檢查失敗：' + e.message; }
 }
+function canNotify() { return notifyBlocker() === ''; }
 function notifyText(r) {
   const { c, s } = split(r.amount, r.pctC);
   const owe = r.payer === 'Circle' ? s : c;
@@ -469,7 +477,12 @@ function renderStatus() {
     s.innerHTML = '👀 觀看模式（只能看，不能修改）';
   }
   $('formCard').classList.toggle('hidden', !me);
-  $('notifyBox').classList.toggle('hidden', !(me && canNotify()));
+  // 成員都看得到通知選項；不能傳的時候把勾選框停用，並寫出原因
+  const why = notifyBlocker();
+  $('notifyBox').classList.toggle('hidden', !me);
+  $('notify').disabled = !!why;
+  $('notifyWhy').textContent = why ? '⚠️ 目前無法通知：' + why : '';
+  $('notifyWhy').classList.toggle('hidden', !why);
   $('importBox').classList.toggle('hidden', !me);
 }
 
